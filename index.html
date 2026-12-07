@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="ka">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ერთი ქვეყანა, ორი განსხვავებული რეალობა</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Georgian:wght@300;400;500;700&family=Noto+Serif+Georgian:wght@400;600;800;900&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#fff0fa;--ink-soft:#ecd5ee;--ink-dim:#bb9fca;--pink:#ff5cc8;--magenta:#e040fb;--violet:#a07bff;--ice:#8fdcff;--gold:#ffc857;--rose:#ff4f81;--aqua:#3de0d0;--glass:rgba(20,6,34,.55);--glass-strong:rgba(14,3,26,.72);--stroke:rgba(255,160,230,.26);--serif:"Noto Serif Georgian","Sylfaen","DejaVu Serif",serif;--sans:"Noto Sans Georgian","Sylfaen","Segoe UI",system-ui,sans-serif;--pad:clamp(1rem,4vw,4rem)}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;scroll-snap-type:y proximity}
+body{font-family:var(--sans);color:var(--ink);background:#07020d;line-height:1.6;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+a{color:inherit}ul{list-style:none}
+
+/* background video */
+.bg-video{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;z-index:-3;background:#07020d}
+.bg-shade{position:fixed;inset:0;z-index:-2;pointer-events:none;background:radial-gradient(ellipse at 50% 45%,rgba(8,0,18,.10) 0%,rgba(8,0,18,.62) 100%),linear-gradient(180deg,rgba(8,0,18,.55) 0%,rgba(8,0,18,.25) 40%,rgba(8,0,18,.55) 100%)}
+.progress{position:fixed;top:0;left:0;right:0;height:3px;z-index:60}
+.progress span{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--ice),var(--pink),var(--magenta));box-shadow:0 0 14px var(--pink)}
+
+/* top menu */
+.topnav{position:fixed;top:14px;left:50%;transform:translateX(-50%);z-index:50;display:flex;gap:.25rem;padding:.3rem;background:var(--glass-strong);border:1px solid var(--stroke);border-radius:999px;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 10px 40px -10px rgba(255,60,190,.45)}
+.topnav a{text-decoration:none;font-size:.85rem;padding:.45rem 1rem;border-radius:999px;color:var(--ink-soft);transition:background .3s,color .3s;white-space:nowrap}
+.topnav a b{font-family:var(--serif);color:var(--pink);margin-right:.35rem}
+.topnav a:hover{color:#fff}
+.topnav a.active{color:#fff;background:linear-gradient(135deg,rgba(255,92,200,.55),rgba(160,123,255,.45))}
+
+.page{position:relative;min-height:100vh;min-height:100svh;scroll-snap-align:start;padding:5.5rem var(--pad) 3rem}
+
+/* page 1 */
+.hero{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:clamp(.5rem,2vh,1.5rem);overflow:hidden}
+.hero-head{max-width:1100px}
+.eyebrow{font-size:clamp(.72rem,1.3vw,.9rem);letter-spacing:.22em;text-transform:uppercase;color:var(--ice);margin-bottom:.9rem;text-shadow:0 0 18px rgba(143,220,255,.65)}
+.title{font-family:var(--serif);font-weight:900;font-size:clamp(2rem,5vw,4.4rem);line-height:1.18;text-wrap:balance;background:linear-gradient(100deg,#fff 0%,#ffd1f0 25%,#ff5cc8 50%,#c9a8ff 75%,#fff 100%);background-size:220% 100%;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent;filter:drop-shadow(0 4px 30px rgba(255,60,190,.55));animation:shimmer 9s ease-in-out infinite alternate}
+@keyframes shimmer{from{background-position:0 0}to{background-position:100% 0}}
+
+/* 3D carousel */
+.stage{position:relative;width:100%;height:clamp(340px,54vh,560px);perspective:1500px;outline:none;touch-action:pan-y;cursor:grab;user-select:none}
+.stage.dragging{cursor:grabbing}
+.glow{position:absolute;left:50%;top:52%;width:min(1200px,120%);height:70%;transform:translate(-50%,-50%);background:radial-gradient(ellipse at center,rgba(255,40,170,.65) 0%,rgba(160,60,255,.35) 45%,transparent 72%);filter:blur(36px);pointer-events:none;animation:breathe 5s ease-in-out infinite alternate}
+@keyframes breathe{from{opacity:.65;transform:translate(-50%,-50%) scale(.95)}to{opacity:1;transform:translate(-50%,-50%) scale(1.05)}}
+.cards{position:absolute;inset:0}
+.card{--w:clamp(150px,17vw,250px);position:absolute;left:50%;top:50%;width:var(--w);aspect-ratio:3/4.1;border-radius:22px;overflow:hidden;background:linear-gradient(160deg,#3a1458,#12081a);border:1px solid rgba(255,190,240,.35);box-shadow:0 22px 50px -14px rgba(0,0,0,.75);will-change:transform,opacity,filter;transform-style:preserve-3d;cursor:pointer}
+.card.is-active{border-color:rgba(255,220,245,.9);box-shadow:0 0 0 1px rgba(255,255,255,.25),0 0 55px 6px rgba(255,70,190,.55),0 30px 70px -14px rgba(0,0,0,.8)}
+.card img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none}
+.card::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(10,0,20,.25) 0%,transparent 35%,rgba(10,0,20,.92) 100%);pointer-events:none}
+.badge-icon,.badge-num{position:absolute;top:12px;z-index:2;font-size:.78rem;font-weight:700;display:grid;place-items:center;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.badge-icon{left:12px;width:26px;height:26px;border-radius:50%;background:linear-gradient(135deg,var(--pink),var(--violet));color:#fff}
+.badge-num{right:12px;padding:.2rem .6rem;border-radius:999px;background:rgba(15,3,26,.6);border:1px solid var(--stroke);font-family:var(--serif);color:var(--ice)}
+.info{position:absolute;left:0;right:0;bottom:0;z-index:2;padding:1rem .9rem .95rem;text-align:left}
+.info h3{font-family:var(--serif);font-weight:800;font-size:clamp(.95rem,1.45vw,1.25rem);line-height:1.2;margin-bottom:.25rem}
+.info p{font-size:clamp(.68rem,1vw,.8rem);color:var(--ink-soft)}
+.chips{display:flex;flex-wrap:wrap;gap:.3rem;margin-top:.55rem}
+.chips span{font-size:.65rem;padding:.15rem .55rem;border-radius:999px;background:rgba(255,255,255,.13);border:1px solid rgba(255,255,255,.22)}
+.controls{display:flex;align-items:center;gap:1rem}
+.arrow{width:44px;height:44px;border-radius:50%;font-size:1.15rem;color:var(--ink);background:var(--glass);border:1px solid var(--stroke);cursor:pointer;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);transition:transform .25s,background .25s,box-shadow .25s}
+.arrow:hover{transform:scale(1.1);background:rgba(255,92,200,.35);box-shadow:0 0 24px rgba(255,92,200,.6)}
+.pager{display:flex;gap:.55rem}
+.pager button{width:10px;height:10px;border-radius:999px;border:0;cursor:pointer;background:rgba(255,255,255,.35);transition:width .35s,background .35s}
+.pager button.on{width:34px;background:linear-gradient(90deg,var(--ice),var(--pink));box-shadow:0 0 12px var(--pink)}
+.scroll-hint{text-decoration:none;font-size:.8rem;letter-spacing:.12em;color:var(--ink-soft);opacity:.85}
+.scroll-hint span{display:inline-block;animation:bob 1.6s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(6px)}}
+
+/* section headers (pages 2 and 3) */
+.sec-head{text-align:center;max-width:760px;margin:0 auto 2.5rem}
+.sec-num{font-family:var(--serif);font-weight:900;font-size:.95rem;letter-spacing:.3em;color:var(--ice)}
+.sec-head h2{font-family:var(--serif);font-weight:900;font-size:clamp(2rem,4.4vw,3.4rem);line-height:1.2;background:linear-gradient(100deg,#fff,#ff9be0 60%,#c9a8ff);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent;margin:.2rem 0 .6rem}
+.sec-head p{color:var(--ink-soft)}
+/* hidden ONLY while the script runs (class "js"), so content can never stay invisible */
+.js .reveal{opacity:0;transform:translateY(34px);transition:opacity .9s ease,transform .9s ease}
+.js .reveal.in{opacity:1;transform:none}
+
+/* page 2 */
+.row{max-width:1280px;margin:0 auto 3.2rem;display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:clamp(1.2rem,3vw,2.6rem);align-items:center}
+.row.reverse{grid-template-columns:minmax(0,1fr) minmax(0,1.6fr)}
+.row.reverse .chart-card{order:2}
+.chart-card{padding:.6rem;border-radius:28px;background:linear-gradient(135deg,rgba(255,92,200,.45),rgba(143,220,255,.25) 50%,rgba(160,123,255,.45));box-shadow:0 30px 80px -30px rgba(255,60,190,.6)}
+.chart-frame{position:relative;aspect-ratio:5/4;border-radius:22px;overflow:hidden;background:#12081a}
+.chart-frame iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.chart-frame .loading{position:absolute;inset:0;display:grid;place-items:center;color:var(--ink-dim);letter-spacing:.15em;animation:pulse 1.6s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.35}}
+.facts{padding:clamp(1.3rem,2.4vw,2rem);border-radius:24px;background:var(--glass);border:1px solid var(--stroke);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
+.kicker{font-size:.78rem;letter-spacing:.08em;color:var(--ice);margin-bottom:.6rem}
+.big{font-family:var(--serif);font-weight:900;font-size:clamp(3.2rem,6.4vw,5.4rem);line-height:1;background:linear-gradient(100deg,#fff,#ff7ad4 55%,#b794ff);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent;filter:drop-shadow(0 0 24px rgba(255,70,190,.45))}
+.big small{font-size:.5em}
+.big-label{margin:.4rem 0 1.1rem;font-size:1.02rem;color:var(--ink)}
+.fact-list{display:grid;gap:.6rem;margin-bottom:1.1rem}
+.fact-list li{display:flex;align-items:center;gap:.6rem;padding:.55rem .8rem;border-radius:14px;background:rgba(255,255,255,.06);color:var(--ink-soft);font-size:.95rem}
+.fact-list b{color:#fff;margin-left:auto;padding-left:.5rem;white-space:nowrap;font-family:var(--serif)}
+.dot{width:11px;height:11px;border-radius:50%;flex:none}
+.dot.gold{background:var(--gold);box-shadow:0 0 10px var(--gold)}
+.dot.rose{background:var(--rose);box-shadow:0 0 10px var(--rose)}
+.dot.aqua{background:var(--aqua);box-shadow:0 0 10px var(--aqua)}
+.dot.violet{background:var(--violet);box-shadow:0 0 10px var(--violet)}
+.source{font-size:.72rem;color:var(--ink-dim)}
+
+/* page 3 */
+.reader{max-width:880px;margin:0 auto;padding:clamp(1.4rem,4.5vw,3.4rem);border-radius:30px;background:var(--glass-strong);border:1px solid var(--stroke);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);box-shadow:0 40px 100px -40px rgba(255,60,190,.55)}
+.reader p{color:var(--ink-soft);font-size:clamp(1rem,1.5vw,1.12rem);line-height:1.95;margin-bottom:1.2rem}
+.reader .lead{font-family:var(--serif);font-weight:600;font-size:clamp(1.1rem,2vw,1.4rem);line-height:1.8;color:#fff;padding-left:1.2rem;border-left:3px solid var(--pink);margin-bottom:2rem}
+.reader h3{font-family:var(--serif);font-weight:800;font-size:clamp(1.25rem,2.4vw,1.7rem);line-height:1.3;margin:2.4rem 0 1rem;color:#ffd9f3}
+.reader h3 em{font-style:normal;margin-right:.6rem;background:linear-gradient(135deg,var(--ice),var(--pink));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent}
+.stat-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:.8rem;margin:0 0 1rem}
+.stat{padding:1rem;border-radius:18px;background:linear-gradient(145deg,rgba(255,92,200,.2),rgba(143,220,255,.08));border:1px solid var(--stroke)}
+.stat b{display:block;font-family:var(--serif);font-size:1.35rem;color:#fff}
+.stat span{font-size:.8rem;color:var(--ink-dim)}
+.reader blockquote{margin:2rem 0;padding:1.4rem 1.6rem;border-radius:20px;font-family:var(--serif);font-weight:600;font-size:clamp(1.1rem,2vw,1.4rem);line-height:1.7;color:#fff;background:linear-gradient(135deg,rgba(255,92,200,.3),rgba(160,123,255,.25));border:1px solid rgba(255,190,240,.4)}
+.sources{margin-top:2.6rem;padding-top:1.4rem;border-top:1px solid var(--stroke)}
+.sources h4{font-family:var(--serif);color:var(--ice);margin-bottom:.6rem}
+.sources li{margin-bottom:.35rem;font-size:.88rem}
+.sources a{color:var(--ink-soft);text-decoration-color:var(--pink);text-underline-offset:3px}
+.sources a:hover{color:#fff}
+.foot{max-width:880px;margin:2rem auto 0;display:flex;flex-wrap:wrap;gap:.8rem;justify-content:space-between;font-size:.82rem;color:var(--ink-dim)}
+.foot a{text-decoration:none;color:var(--ice)}
+
+/* phones */
+@media (max-width:900px){.row,.row.reverse{grid-template-columns:1fr}.row.reverse .chart-card{order:0}.card{--w:clamp(130px,38vw,200px)}.stage{height:clamp(300px,48vh,440px)}}
+@media (max-width:520px){.topnav a{padding:.4rem .65rem;font-size:.75rem}.topnav a b{display:none}.page{padding-top:5rem}.info p{display:none}}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.title,.glow,.scroll-hint span,.loading{animation:none}.js .reveal{opacity:1;transform:none;transition:none}}
+</style>
+</head>
+<body>
+
+<video class="bg-video" autoplay muted loop playsinline preload="auto" aria-hidden="true">
+  <source src="media/background.mp4" type="video/mp4">
+</video>
+<div class="bg-shade" aria-hidden="true"></div>
+<div class="progress" aria-hidden="true"><span id="progressBar"></span></div>
+
+<nav class="topnav" aria-label="გვერდები">
+  <a href="#p1" class="active" data-page="p1"><b>01</b> ფოტოები</a>
+  <a href="#p2" data-page="p2"><b>02</b> გრაფიკები</a>
+  <a href="#p3" data-page="p3"><b>03</b> ტექსტი</a>
+</nav>
+
+<main>
+
+<!-- ============ PAGE 1 ============ -->
+<section id="p1" class="page hero">
+  <header class="hero-head">
+    <p class="eyebrow">საქსტატი · საშუალო ხელფასები · 2026</p>
+    <h1 class="title">ერთი ქვეყანა, ორი განსხვავებული რეალობა</h1>
+  </header>
+
+  <div class="stage" id="stage" tabindex="0" aria-roledescription="კარუსელი" aria-label="ფოტოების კარუსელი">
+    <div class="glow" aria-hidden="true"></div>
+    <ul class="cards" id="cards">
+      <li class="card">
+        <img src="girl.png" alt="დედამიწა კოსმოსიდან" draggable="false">
+        <span class="badge-icon" aria-hidden="true">✦</span><span class="badge-num">01</span>
+        <div class="info"><h3>ერთი ქვეყანა</h3><p>მონაცემები საქსტატიდან</p><div class="chips"><span>2026</span><span>I კვარტალი</span></div></div>
+      </li>
+      <li class="card">
+        <img src="tony.png" alt="მამაკაცი, რომლის გარშემოც ფული ცვივა" draggable="false">
+        <span class="badge-icon" aria-hidden="true">✦</span><span class="badge-num">02</span>
+        <div class="info"><h3>ხელფასის დღე</h3><p>როცა ფული წვიმასავით მოდის</p><div class="chips"><span>ოცნება</span></div></div>
+      </li>
+      <li class="card">
+        <img src="criss.png" alt="ქალი ოქროს მონეტებით და წარწერით" draggable="false">
+        <span class="badge-icon" aria-hidden="true">✦</span><span class="badge-num">03</span>
+        <div class="info"><h3>დავრჩეთ მდიდრები</h3><p>რეალობა ყველასთვის სხვაა</p><div class="chips"><span>ბრწყინვალება</span></div></div>
+      </li>
+      <li class="card">
+        <img src="cerrie.png" alt="ქალი ფულის ბანკნოტებს უყურებს" draggable="false">
+        <span class="badge-icon" aria-hidden="true">✦</span><span class="badge-num">04</span>
+        <div class="info"><h3>ყოველი ლარი ითვლება</h3><p>საშუალო ხელფასი: 2,363.8 ₾</p><div class="chips"><span>I კვარტალი, 2026</span></div></div>
+      </li>
+      <li class="card">
+        <img src="money.png" alt="მამაკაცი გაზეთს კითხულობს ფულის გროვაში" draggable="false">
+        <span class="badge-icon" aria-hidden="true">✦</span><span class="badge-num">05</span>
+        <div class="info"><h3>ფულის მთები</h3><p>ვინ აღწევს მათ?</p><div class="chips"><span>მედიანა ≈ 900–1,000 ₾</span></div></div>
+      </li>
+    </ul>
+  </div>
+
+  <div class="controls">
+    <button class="arrow" id="prev" aria-label="წინა">←</button>
+    <div class="pager" id="pager" role="tablist" aria-label="ფოტოები"></div>
+    <button class="arrow" id="next" aria-label="შემდეგი">→</button>
+  </div>
+  <a class="scroll-hint" href="#p2">გრაფიკები <span>↓</span></a>
+</section>
+
+<!-- ============ PAGE 2 ============ -->
+<section id="p2" class="page charts">
+  <header class="sec-head reveal">
+    <span class="sec-num">02</span>
+    <h2>გრაფიკები</h2>
+    <p>ორი რეალობა, ორი გრაფიკი — საქსტატის 2026 წლის I კვარტლის მონაცემებით.</p>
+  </header>
+
+  <article class="row reveal">
+    <div class="chart-card">
+      <div class="chart-frame">
+        <span class="loading">იტვირთება…</span>
+        <iframe src="https://flo.uri.sh/visualisation/31171023/embed" title="საშუალო ხელფასი: ქალები და მამაკაცები" loading="lazy" scrolling="no" allow="fullscreen"
+          sandbox="allow-same-origin allow-forms allow-scripts allow-downloads allow-popups allow-popups-to-escape-sandbox allow-top-navigation-by-user-activation"></iframe>
+      </div>
+    </div>
+    <aside class="facts">
+      <p class="kicker">პირველი რეალობა · ქალები და მამაკაცები</p>
+      <div class="big"><span data-count="934" data-decimals="0">934</span><small> ₾</small></div>
+      <p class="big-label">თვიური სხვაობა მამაკაცებსა და ქალებს შორის</p>
+      <ul class="fact-list">
+        <li><i class="dot gold"></i>ქალები <b>1,901.8 ₾</b></li>
+        <li><i class="dot rose"></i>მამაკაცები <b>2,836.0 ₾</b></li>
+        <li><i class="dot aqua"></i>ქალის ხელფასი <b>≈ 67%</b> მამაკაცისა</li>
+      </ul>
+      <p class="source">წყარო: საქსტატი, 2026 წლის I კვარტალი</p>
+    </aside>
+  </article>
+
+  <article class="row reverse reveal">
+    <div class="chart-card">
+      <div class="chart-frame">
+        <span class="loading">იტვირთება…</span>
+        <iframe src="https://flo.uri.sh/visualisation/31171445/embed" title="საშუალო ხელფასი რეგიონების მიხედვით" loading="lazy" scrolling="no" allow="fullscreen"
+          sandbox="allow-same-origin allow-forms allow-scripts allow-downloads allow-popups allow-popups-to-escape-sandbox allow-top-navigation-by-user-activation"></iframe>
+      </div>
+    </div>
+    <aside class="facts">
+      <p class="kicker">მეორე რეალობა · თბილისი და რეგიონები</p>
+      <div class="big"><span data-count="1.96" data-decimals="2">1.96</span><small>×</small></div>
+      <p class="big-label">ამდენჯერ მეტია ხელფასი თბილისში, ვიდრე კახეთში</p>
+      <ul class="fact-list">
+        <li><i class="dot gold"></i>თბილისი <b>2,779.6 ₾</b></li>
+        <li><i class="dot violet"></i>კახეთი <b>1,418.5 ₾</b></li>
+        <li><i class="dot aqua"></i>მედიანა მხოლოდ <b>≈ 900–1,000 ₾</b></li>
+      </ul>
+      <p class="source">წყარო: საქსტატი, 2026 წლის I კვარტალი; მედიანა — ეკონომისტების შეფასება</p>
+    </aside>
+  </article>
+</section>
+
+<!-- ============ PAGE 3 ============ -->
+<section id="p3" class="page text">
+  <header class="sec-head reveal">
+    <span class="sec-num">03</span>
+    <h2>ტექსტი</h2>
+    <p>რას გვეუბნება საქსტატის მონაცემები სრულად.</p>
+  </header>
+
+  <article class="reader reveal">
+    <p class="lead">
+      2026 წლის პირველ კვარტალში საქართველოში საშუალო თვიური ნომინალური ხელფასი 2,363.8 ლარი იყო —
+      წინა წლის იმავე პერიოდთან შედარებით 8.9%-ით მეტი. ერთი შეხედვით, ეს კარგი ამბავია.
+      თუმცა ერთი რიცხვის უკან ორი განსხვავებული რეალობა იმალება: პირველი — ქალებისა და მამაკაცების,
+      მეორე კი — თბილისისა და დანარჩენი რეგიონების.
+    </p>
+
+    <div class="stat-row">
+      <div class="stat"><b>2,363.8 ₾</b><span>საშუალო ხელფასი</span></div>
+      <div class="stat"><b>934.2 ₾</b><span>სხვაობა ქალებსა და მამაკაცებს შორის</span></div>
+      <div class="stat"><b>1.96×</b><span>თბილისი კახეთთან შედარებით</span></div>
+      <div class="stat"><b>≈ 900–1,000 ₾</b><span>მედიანური ხელფასი</span></div>
+    </div>
+
+    <h3><em>01</em> პირველი რეალობა: ქალები და მამაკაცები</h3>
+    <p>
+      საქსტატის მონაცემებით, 2026 წლის I კვარტალში ქალების საშუალო თვიური ხელფასი 1,901.8 ლარი იყო,
+      მამაკაცების კი — 2,836.0 ლარი. სხვაობა თვეში 934.2 ლარს შეადგენს, ანუ ქალები მამაკაცების
+      ხელფასის დაახლოებით 67%-ს იღებენ.
+    </p>
+    <p>
+      ეს სხვაობა ერთი დარგის თავისებურება არ არის. მეორე კვარტალის მონაცემებით, მამაკაცების საშუალო
+      ხელფასი ყველა ეკონომიკურ სექტორში აღემატებოდა ქალების ხელფასს. II კვარტალში ქალები საშუალოდ
+      1,927 ლარს შოულობდნენ, მამაკაცები კი — 2,856.4 ლარს.
+    </p>
+
+    <h3><em>02</em> მეორე რეალობა: თბილისი და რეგიონები</h3>
+    <p>
+      გეოგრაფიაც განსაზღვრავს ხელფასის ზომას. 2026 წლის I კვარტალში თბილისში საშუალო ხელფასი
+      2,779.6 ლარი იყო, აჭარაში — 1,889.4, იმერეთში — 1,471.4, გურიაში — 1,458.7, კახეთში კი — 1,418.5
+      ლარი.
+    </p>
+    <p>
+      თბილისსა და კახეთს შორის სხვაობა თითქმის ორმაგია (დაახლოებით 1.96-ჯერ). მეორე კვარტალშიც ყველაზე
+      მაღალი საშუალო ხელფასი თბილისსა და მცხეთა-მთიანეთში დაფიქსირდა.
+    </p>
+
+    <blockquote>
+      ერთი ქვეყანა — ორი რეალობა: ვინ ხარ და სად ცხოვრობ, ხშირად იმაზე მეტს განსაზღვრავს, ვიდრე ერთი
+      „საშუალო“ რიცხვი.
+    </blockquote>
+
+    <h3><em>03</em> საშუალო ყოველთვის სრულ სურათს არ აჩვენებს</h3>
+    <p>
+      საშუალო ხელფასი არითმეტიკული საშუალოა: მას მაღალი ხელფასები ზრდიან. ეკონომისტები აღნიშნავენ, რომ
+      მედიანური ხელფასი — ანუ ის, რასაც თანამშრომლების უმეტესობა რეალურად იღებს — დაახლოებით 900–1,000
+      ლარია. გარდა ამისა, 2,363.8 ლარი ხელფასია გადასახადის გადახდამდე; საშემოსავლო გადასახადის შემდეგ
+      საშუალო ხელფასი დაახლოებით 1,891 ლარს შეადგენს.
+    </p>
+
+    <h3><em>04</em> ბიზნესის ზომაც მნიშვნელოვანია</h3>
+    <p>
+      2026 წლის I კვარტალში ბიზნეს სექტორში საშუალო ხელფასი 2,335.9 ლარი იყო. თუმცა ბიზნესის ზომის
+      მიხედვით სურათი განსხვავდება: მცირე ბიზნესში საშუალო ხელფასი 1,787.2 ლარია, მსხვილში — 2,513.5,
+      საშუალო ზომის ბიზნესში კი ყველაზე მაღალი — 2,786.5 ლარი.
+    </p>
+
+    <h3><em>05</em> რატომ არის ეს მნიშვნელოვანი</h3>
+    <p>
+      სტატისტიკა გვახსენებს, რომ ერთი საშუალო რიცხვის უკან ბევრი განსხვავებული ცხოვრებისეული გამოცდილება
+      დგას. ამიტომ ხელფასებზე საუბრისას ღირს, ვიკითხოთ არა მხოლოდ „რამდენია საშუალოდ?“, არამედ
+      „ვის და სად?“.
+    </p>
+
+    <div class="sources">
+      <h4>წყაროები</h4>
+      <ul>
+        <li><a href="https://www.interpressnews.ge/en/article/148033-geostat-average-salary-in-georgia-reached-gel-23638-in-q1-2026/" target="_blank" rel="noopener">საქსტატი: საშუალო ხელფასი 2026 წლის I კვარტალში (Interpressnews)</a></li>
+        <li><a href="https://georgiatoday.ge/average-monthly-salary-in-georgia-rises-8-to-gel-2389-3-geostat/" target="_blank" rel="noopener">საქსტატი: საშუალო ხელფასი 2026 წლის II კვარტალში (Georgia Today)</a></li>
+        <li><a href="https://georgiatoday.ge/georgias-regions-with-the-highest-and-lowest-average-salaries/" target="_blank" rel="noopener">ხელფასები რეგიონების მიხედვით (Georgia Today)</a></li>
+        <li><a href="https://georgiatoday.ge/geostat-average-salary-rises-8-9-to-2363-8-gel-in-q1-2026/" target="_blank" rel="noopener">მედიანური ხელფასის შეფასება (Georgia Today)</a></li>
+        <li><a href="https://bm.ge/en/news/average-salary-in-georgia-rises-to-gel-2364-in-q1-2026-geostat" target="_blank" rel="noopener">ხელფასი გადასახადის შემდეგ (bm.ge)</a></li>
+        <li><a href="https://georgiatoday.ge/geostat-business-sector-salaries-rise-to-2336-gel-in-q1/" target="_blank" rel="noopener">ბიზნეს სექტორის ხელფასები ზომის მიხედვით (Georgia Today)</a></li>
+      </ul>
+    </div>
+  </article>
+
+  <footer class="foot">
+    <a href="#p1">↑ დასაწყისში დაბრუნება</a>
+    <span>ერთი ქვეყანა, ორი განსხვავებული რეალობა · 2026</span>
+  </footer>
+</section>
+
+</main>
+
+<script>
+(function () {
+  "use strict";
+  var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  /* 1. CAROUSEL — "pos" is a decimal: 0 = card 0 in the centre, 1.5 = between card 1 and 2 */
+  var stage = document.getElementById("stage");
+  var cards = Array.prototype.slice.call(document.querySelectorAll("#cards .card"));
+  var pager = document.getElementById("pager");
+  var N = cards.length;
+  var pos = 0, target = 0, dragging = false, hovering = false, heroVisible = true;
+  var startX = 0, startPos = 0, moved = 0, lastX = 0, lastT = 0, velocity = 0;
+
+  var dots = cards.map(function (_, i) {
+    var b = document.createElement("button");
+    b.setAttribute("aria-label", "ფოტო " + (i + 1));
+    b.addEventListener("click", function () { goTo(i); });
+    pager.appendChild(b);
+    return b;
+  });
+
+  function wrap(i, p) {
+    var d = (i - p) % N;
+    if (d < -N / 2) d += N;
+    if (d >= N / 2) d -= N;
+    return d;
+  }
+  function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
+
+  function render() {
+    var w = cards[0].offsetWidth;
+    var spacing = w * 1.12;
+    var activeIndex = ((Math.round(pos) % N) + N) % N;
+    cards.forEach(function (card, i) {
+      var d = wrap(i, pos), a = Math.abs(d);
+      var x = d * spacing + Math.sign(d) * Math.min(a, 1) * w * 0.12;
+      var scale = 1.14 - clamp(a, 0, 2) * 0.24;
+      var rot = clamp(d, -2, 2) * -9;
+      var z = -clamp(a, 0, 2) * 90;
+      var dim = 1 - clamp(a, 0, 1.6) * 0.5;
+      var fade = a <= 1.6 ? 1 : clamp(1 - (a - 1.6) / 0.9, 0, 1);
+      card.style.transform = "translate(-50%, -50%) translateX(" + x.toFixed(1) + "px) translateZ(" + z.toFixed(1) + "px) rotateY(" + rot.toFixed(2) + "deg) scale(" + scale.toFixed(3) + ")";
+      card.style.opacity = fade.toFixed(3);
+      card.style.filter = "brightness(" + dim.toFixed(3) + ") saturate(" + (0.55 + dim * 0.45).toFixed(2) + ")";
+      card.style.zIndex = String(100 - Math.round(a * 10));
+      card.classList.toggle("is-active", i === activeIndex);
+    });
+    dots.forEach(function (b, i) { b.classList.toggle("on", i === activeIndex); });
+  }
+
+  function tick() {
+    if (!dragging) {
+      var diff = target - pos;
+      pos += Math.abs(diff) < 0.001 ? diff : diff * 0.085;
+    }
+    render();
+    requestAnimationFrame(tick);
+  }
+  function step(n) { target = Math.round(target) + n; }
+  function goTo(i) {
+    var current = ((Math.round(target) % N) + N) % N;
+    var d = i - current;
+    if (d > N / 2) d -= N;
+    if (d < -N / 2) d += N;
+    target = Math.round(target) + d;
+  }
+
+  document.getElementById("next").addEventListener("click", function () { step(1); });
+  document.getElementById("prev").addEventListener("click", function () { step(-1); });
+  cards.forEach(function (card, i) {
+    card.addEventListener("click", function () { if (moved > 6) return; goTo(i); });
+  });
+  document.addEventListener("keydown", function (e) {
+    if (!heroVisible) return;
+    if (e.key === "ArrowRight") step(1);
+    if (e.key === "ArrowLeft") step(-1);
+  });
+
+  stage.addEventListener("pointerdown", function (e) {
+    dragging = true; moved = 0;
+    startX = lastX = e.clientX; startPos = pos; lastT = performance.now(); velocity = 0;
+    stage.classList.add("dragging");
+    stage.setPointerCapture(e.pointerId);
+  });
+  stage.addEventListener("pointermove", function (e) {
+    if (!dragging) return;
+    var spacing = cards[0].offsetWidth * 1.12;
+    var dx = e.clientX - startX;
+    moved = Math.max(moved, Math.abs(dx));
+    pos = startPos - dx / spacing;
+    var now = performance.now();
+    velocity = (lastX - e.clientX) / spacing / Math.max(now - lastT, 1);
+    lastX = e.clientX; lastT = now;
+  });
+  function endDrag() {
+    if (!dragging) return;
+    dragging = false;
+    stage.classList.remove("dragging");
+    target = Math.round(pos + velocity * 220);
+  }
+  stage.addEventListener("pointerup", endDrag);
+  stage.addEventListener("pointercancel", endDrag);
+
+  var wheelLock = false;
+  stage.addEventListener("wheel", function (e) {
+    if (Math.abs(e.deltaX) > Math.abs(e.deltaY) && Math.abs(e.deltaX) > 12 && !wheelLock) {
+      e.preventDefault();
+      step(e.deltaX > 0 ? 1 : -1);
+      wheelLock = true;
+      setTimeout(function () { wheelLock = false; }, 450);
+    }
+  }, { passive: false });
+
+  stage.addEventListener("mouseenter", function () { hovering = true; });
+  stage.addEventListener("mouseleave", function () { hovering = false; });
+  if (!reduceMotion) {
+    setInterval(function () {
+      if (!dragging && !hovering && heroVisible && !document.hidden) step(1);
+    }, 3400);
+  }
+  render();
+  requestAnimationFrame(tick);
+
+  /* 2. MENU HIGHLIGHT + PROGRESS LINE */
+  var links = document.querySelectorAll(".topnav a");
+  var pages = ["p1", "p2", "p3"].map(function (id) { return document.getElementById(id); });
+  function setActive(id) {
+    links.forEach(function (a) { a.classList.toggle("active", a.dataset.page === id); });
+  }
+  if ("IntersectionObserver" in window) {
+    var pageObserver = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) { if (en.isIntersecting) setActive(en.target.id); });
+    }, { rootMargin: "-50% 0px -49% 0px", threshold: 0 });
+    pages.forEach(function (p) { pageObserver.observe(p); });
+    new IntersectionObserver(function (entries) {
+      heroVisible = entries[0].isIntersecting;
+    }, { threshold: 0.2 }).observe(pages[0]);
+  }
+  var bar = document.getElementById("progressBar");
+  function onScroll() {
+    var h = document.documentElement.scrollHeight - window.innerHeight;
+    bar.style.width = (h > 0 ? (window.scrollY / h) * 100 : 0) + "%";
+  }
+  window.addEventListener("scroll", onScroll, { passive: true });
+  onScroll();
+
+  /* 3. REVEAL ON SCROLL */
+  var reveals = document.querySelectorAll(".reveal");
+  if ("IntersectionObserver" in window && !reduceMotion) {
+    document.documentElement.classList.add("js");
+    var revealObserver = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) {
+        if (en.isIntersecting) {
+          en.target.classList.add("in");
+          revealObserver.unobserve(en.target);
+          startCounters(en.target);
+        }
+      });
+    }, { threshold: 0.12 });
+    reveals.forEach(function (el) { revealObserver.observe(el); });
+  } else {
+    reveals.forEach(function (el) { el.classList.add("in"); });
+  }
+
+  /* 4. COUNTING NUMBERS */
+  function startCounters(scope) {
+    if (reduceMotion) return;
+    scope.querySelectorAll("[data-count]").forEach(function (el) {
+      var end = parseFloat(el.dataset.count);
+      var decimals = parseInt(el.dataset.decimals || "0", 10);
+      var t0 = null, duration = 1600;
+      function frame(t) {
+        if (t0 === null) t0 = t;
+        var p = Math.min((t - t0) / duration, 1);
+        el.textContent = (end * (1 - Math.pow(1 - p, 3))).toFixed(decimals);
+        if (p < 1) requestAnimationFrame(frame);
+      }
+      requestAnimationFrame(frame);
+    });
+  }
+
+  /* 5. FLOURISH: hide "loading" text once a chart has loaded */
+  document.querySelectorAll(".chart-frame iframe").forEach(function (frame) {
+    frame.addEventListener("load", function () {
+      var msg = frame.parentNode.querySelector(".loading");
+      if (msg) msg.style.display = "none";
+    });
+  });
+})();
+</script>
+</body>
+</html>
